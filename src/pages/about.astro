@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import ClientWindow from '../components/ClientWindow.astro';
+import Newsletter from '../components/Newsletter.astro';
+
+const description =
+  'Reply All Epistle retells Bible stories as fictional reply-all threads. This about page is placeholder copy.';
+---
+
+<Base title="About · Reply All Epistle" description={description} current="about">
+  <ClientWindow>
+    <article class="prose">
+      <h1>About</h1>
+      <p class="kicker">Placeholder. Replace this page.</p>
+      <p>
+        Reply All Epistle retells Bible stories as fictional reply-all threads, memos, and permit
+        forms. The clerk is sincere. The filing system is over-organized. The joke stays in the
+        thread.
+      </p>
+      <p>
+        Each post ends with “What the text actually says,” a quotation from the Berean Standard
+        Bible and a link to the chapter. Replace these paragraphs with the note you want readers
+        to find.
+      </p>
+    </article>
+    <div class="pane-pad">
+      <Newsletter />
+    </div>
+  </ClientWindow>
+</Base>

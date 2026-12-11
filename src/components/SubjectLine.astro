@@ -1,0 +1,14 @@
+---
+import { splitSubject } from '../lib/mail';
+
+interface Props {
+  subject: string;
+}
+
+const { prefix, rest } = splitSubject(Astro.props.subject);
+---
+
+<span class="subject">
+  {prefix && <span class="re">{prefix}</span>}
+  {rest && <span class="subject-rest">{rest}</span>}
+</span>

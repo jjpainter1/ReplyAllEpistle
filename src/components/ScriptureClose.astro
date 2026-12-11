@@ -1,0 +1,30 @@
+---
+import { chapterLabel } from '../lib/format';
+
+interface Props {
+  html: string;
+  scripture: string;
+  href: string;
+}
+
+const { html, scripture, href } = Astro.props;
+const label = chapterLabel(scripture);
+const linkText =
+  label === 'the full chapter' ? 'Read the full chapter' : `Read the full chapter of ${label}`;
+---
+
+<section class="scripture-sheet" aria-labelledby="scripture-heading">
+  <div class="scripture-rule" aria-hidden="true"></div>
+  <h2 id="scripture-heading">What the text actually says</h2>
+  <p class="citation">{scripture} · Berean Standard Bible</p>
+  {
+    html ? (
+      <div class="scripture-body" set:html={html} />
+    ) : (
+      <p class="missing-quote">The quotation for this thread has not been added yet.</p>
+    )
+  }
+  <p class="chapter-link">
+    <a href={href}>{linkText}</a>
+  </p>
+</section>

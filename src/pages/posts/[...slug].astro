@@ -1,0 +1,60 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ClientWindow from '../../components/ClientWindow.astro';
+import EmailMessage from '../../components/EmailMessage.astro';
+import ScriptureClose from '../../components/ScriptureClose.astro';
+import SubjectLine from '../../components/SubjectLine.astro';
+import { formatPostDate, isoDate } from '../../lib/format';
+import { parseThread } from '../../lib/thread';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+if (!post.body) {
+  throw new Error(`${post.id} has an empty body.`);
+}
+const thread = parseThread(post.body, post.id);
+---
+
+<Base
+  title={`${post.data.title} · Reply All Epistle`}
+  description={post.data.summary}
+  ogType="article"
+  published={post.data.date}
+  tags={post.data.tags}
+>
+  <ClientWindow>
+    <header class="thread-head">
+      <p class="back"><a href="/">Back to Inbox</a></p>
+      <h1><SubjectLine subject={post.data.title} /></h1>
+      <p class="thread-meta">
+        <time datetime={isoDate(post.data.date)}>{formatPostDate(post.data.date)}</time>
+        <span class="ref">{post.data.scripture}</span>
+      </p>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags">
+            {post.data.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+    <div class="stack">
+      {thread.messages.map((message) => <EmailMessage message={message} />)}
+    </div>
+  </ClientWindow>
+  <ScriptureClose html={thread.scriptureHtml} scripture={post.data.scripture} href={post.data.bsb} />
+</Base>

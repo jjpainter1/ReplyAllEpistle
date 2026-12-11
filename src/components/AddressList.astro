@@ -1,0 +1,35 @@
+---
+import { parseAddressList } from '../lib/mail';
+
+interface Props {
+  value: string;
+}
+
+const people = parseAddressList(Astro.props.value);
+---
+
+{
+  people.map((person, index) => {
+    const at = person.email?.lastIndexOf('@') ?? -1;
+    const local = at > 0 ? person.email?.slice(0, at) : undefined;
+    const domain = at > 0 ? person.email?.slice(at + 1) : undefined;
+    return (
+      <span class="who">
+        {index > 0 && <span class="sep">, </span>}
+        <span class="name">{person.name}</span>
+        {person.email && (
+          <span class="email">
+            {local && domain ? (
+              <>
+                &lt;{local}
+                <wbr />@{domain}&gt;
+              </>
+            ) : (
+              <>&lt;{person.email}&gt;</>
+            )}
+          </span>
+        )}
+      </span>
+    );
+  })
+}
