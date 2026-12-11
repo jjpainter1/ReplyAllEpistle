@@ -1,0 +1,97 @@
+---
+import '@fontsource/source-sans-3/latin-400.css';
+import '@fontsource/source-sans-3/latin-600.css';
+import '@fontsource/source-sans-3/latin-700.css';
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/latin-400-italic.css';
+import '@fontsource/literata/latin-600.css';
+import '@fontsource/literata/latin-700.css';
+import '../styles/global.css';
+import { siteName, siteTagline } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  published?: Date;
+  tags?: string[];
+  current?: 'inbox' | 'about';
+}
+
+const { title, description, ogType = 'website', published, tags = [], current } = Astro.props;
+const site = Astro.site ?? new URL('https://replyallepistle.com');
+const canonical = new URL(Astro.url.pathname, site).href;
+const image = new URL('logo.jpg', site);
+const imageAlt = 'A cream Bible with a gold cross and a red RE: rubber stamp';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#033f4d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/logo.jpg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={siteName}
+      href={new URL('rss.xml', site).href}
+    />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image.href} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:locale" content="en_US" />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image.href} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="page">
+      <header class="site-header">
+        <a class="brand" href="/">
+          <img src="/logo.png" alt="" width="420" height="498" />
+          <span>
+            <span class="brand-name">{siteName}</span>
+            <span class="brand-tag">{siteTagline}</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/" aria-current={current === 'inbox' ? 'page' : undefined}>Inbox</a>
+          <a href="/about/" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </header>
+      <main id="content">
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <p class="footer-links">
+          <a href="/">{siteName}</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="/about/">About</a>
+        </p>
+        <p class="fine">
+          Scripture quotations are from the Berean Standard Bible, which is in the public domain.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import ClientWindow from '../components/ClientWindow.astro';
+import Newsletter from '../components/Newsletter.astro';
+import SubjectLine from '../components/SubjectLine.astro';
+import { formatPostDate, isoDate } from '../lib/format';
+import { getPosts, postPath } from '../lib/posts';
+import { siteDescription, siteName } from '../lib/site';
+
+const posts = await getPosts();
+const countLabel = posts.length === 1 ? '1 thread' : `${posts.length} threads`;
+---
+
+<Base title={siteName} description={siteDescription} current="inbox">
+  <ClientWindow>
+    <div class="pane-head">
+      <h1>Inbox</h1>
+      <p class="count">{countLabel}</p>
+    </div>
+    {
+      posts.length === 0 ? (
+        <p class="empty">The inbox is empty.</p>
+      ) : (
+        <ul class="thread-list">
+          {posts.map((post) => (
+            <li>
+              <a class="thread-link" href={postPath(post.id)}>
+                <span class="thread-title">
+                  <SubjectLine subject={post.data.title} />
+                </span>
+                <time datetime={isoDate(post.data.date)}>{formatPostDate(post.data.date)}</time>
+                <span class="thread-ref">{post.data.scripture}</span>
+                <span class="thread-summary">{post.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="pane-pad">
+      <Newsletter />
+    </div>
+  </ClientWindow>
+</Base>

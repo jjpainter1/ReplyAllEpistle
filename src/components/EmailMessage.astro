@@ -1,0 +1,49 @@
+---
+import type { EmailMessage } from '../lib/thread';
+import { initials, parseAddressList } from '../lib/mail';
+import AddressList from './AddressList.astro';
+import SubjectLine from './SubjectLine.astro';
+
+interface Props {
+  message: EmailMessage;
+}
+
+const { message } = Astro.props;
+const sender = parseAddressList(message.from)[0];
+const mark = initials(sender?.name ?? message.from);
+---
+
+<article class="message">
+  <header class="message-head">
+    <div class="avatar" aria-hidden="true">{mark}</div>
+    <dl>
+      <div>
+        <dt>From</dt>
+        <dd><AddressList value={message.from} /></dd>
+      </div>
+      <div>
+        <dt>To</dt>
+        <dd><AddressList value={message.to} /></dd>
+      </div>
+      {
+        message.cc && (
+          <div>
+            <dt>Cc</dt>
+            <dd>
+              <AddressList value={message.cc} />
+            </dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Subject</dt>
+        <dd><SubjectLine subject={message.subject} /></dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{message.date}</dd>
+      </div>
+    </dl>
+  </header>
+  <div class="message-body" set:html={message.html} />
+</article>
